@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Notes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      padding: 14px;
+    }
+    h1 {
+      text-align: center;
+      font-size: 22px;
+      margin: 0 0 10px;
+      font-weight: 300;
+    }
+    .info {
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .box {
+      background: #101010;
+      border: 1px solid #333;
+      border-radius: 4px;
+      padding: 10px;
+    }
+    textarea {
+      width: 100%;
+      height: 60vh;
+      background: #050505;
+      border: 1px solid #333;
+      color: #fff;
+      font-size: 15px;
+      padding: 8px;
+      resize: none;
+      border-radius: 4px;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: #4da3ff;
+    }
+    .buttons {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 8px;
+      background: #1a73e8;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      border-radius: 4px;
+    }
+    button.secondary {
+      background: #333;
+    }
+    .status {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #777;
+      text-align: right;
+      min-height: 14px;
+    }
+    .footer {
+      margin-top: 12px;
+      font-size: 11px;
+      color: #555;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Notes TV</h1>
+  <div class="info">
+    Tes notes sont sauvegardées automatiquement sur cette TV (localement).
+  </div>
+
+  <div class="box">
+    <textarea id="notes" placeholder="Écris ici ta liste de courses, idées, rappels…"></textarea>
+
+    <div class="buttons">
+      <button onclick="clearNotes()" class="secondary">Effacer</button>
+      <button onclick="saveNotes()">Sauvegarder</button>
+    </div>
+
+    <div id="status" class="status"></div>
+  </div>
+
+  <div class="footer">
+    Philips Web Store — Notes TV — 2025
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sph_notes_tv";
+
+    function loadNotes() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) {
+          document.getElementById("notes").value = saved;
+          setStatus("Notes chargées.");
+        } else {
+          setStatus("Aucune note enregistrée.");
+        }
+      } catch (e) {
+        setStatus("Impossible de lire les notes.");
+      }
+    }
+
+    function saveNotes() {
+      const value = document.getElementById("notes").value;
+      try {
+        localStorage.setItem(STORAGE_KEY, value);
+        setStatus("Notes sauvegardées.");
+      } catch (e) {
+        setStatus("Erreur : stockage non disponible.");
+      }
+    }
+
+    function clearNotes() {
+      const confirmClear = confirm("Effacer toutes les notes ?");
+      if (!confirmClear) return;
+
+      document.getElementById("notes").value = "";
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      setStatus("Notes effacées.");
+    }
+
+    function setStatus(text) {
+      document.getElementById("status").textContent = text;
+    }
+
+    // Sauvegarde automatique après chaque frappe, avec un petit délai
+    let saveTimeout = null;
+    document.addEventListener("DOMContentLoaded", () => {
+      loadNotes();
+
+      const textarea = document.getElementById("notes");
+      textarea.addEventListener("input", () => {
+        setStatus("…");
+        if (saveTimeout) clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(() => {
+          saveNotes();
+        }, 800);
+      });
+    });
+  </script>
+
+</body>
+  </html>
+  
